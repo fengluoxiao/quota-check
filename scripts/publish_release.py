@@ -9,8 +9,8 @@ windows=json.loads((assets/'windows/windows-verification.json').read_text(encodi
 health=json.loads((assets/'ios/native-health.json').read_text())
 assert windows['ok'] and windows['commit']==sha and windows['version']==version
 assert all(health.get(k) is True for k in ('ok','keychain','crypto','storage','signing'))
-assert len(windows['providers'])==9 and all(x['ok'] for x in windows['providers'])
-assert health.get('providerUI')==9
+assert len(windows['providers'])==11 and all(x['ok'] for x in windows['providers'])
+assert health.get('providerUI')==11
 def verify(folder):
     for line in (folder/'SHA256SUMS.txt').read_text().splitlines():
         expected,name=line.split(maxsplit=1);name=name.strip().lstrip('*');assert Path(name).name==name
@@ -23,12 +23,12 @@ def call(url,method='GET',data=None,ctype='application/json'):
     raw=json.dumps(data,ensure_ascii=False).encode() if isinstance(data,dict) else data
     with urllib.request.urlopen(urllib.request.Request(url,data=raw,headers=h,method=method),timeout=240) as response:
         body=response.read();return json.loads(body) if body else None
-common='''新增 Claude Code、阿里 Token Plan / Coding Plan、方舟 Agent Plan 个人版、MiMo Token Plan / API 余额、讯飞星火 Coding Plan、Astron Token Plan、DeepSeek API 余额，保留 GLM、Kimi 和 sub2api 全部账号查询。
+common='''新增 MiniMax M Plan 与 MiniMax API 余额（Admin Key）渠道，支持 Claude Code、阿里 Token Plan / Coding Plan、方舟 Agent Plan 个人版、MiMo Token Plan / API 余额、讯飞星火 Coding Plan、Astron Token Plan、DeepSeek API 余额，保留 GLM、Kimi 和 sub2api 全部账号查询。
 
 - Windows WinUI 3 与 Expo / React Native iOS 同步支持；无 WebView。
 - 不调用模型，不模拟额度；余额与订阅窗口分开，未知用量不补成 100% 剩余。
 - 每家独立加密保存凭据，支持跨端 .sqv；导入后隐藏凭据、禁止再次导出。Astron 逐席位读取并过滤响应中的 Key / Secret。
-- 认证方式不同：Claude 使用 OAuth；阿里使用国内百炼 CLI 控制台 Access Token；方舟使用有 GetAFPUsage 权限的 AK/SK，STS 需保留 Session Token；讯飞使用 MaaS 官网登录 Cookie。控制台 / OAuth 会话可能过期，模型 API Key 不能替代这些凭据。详见仓库 PROVIDERS.md。
+- 认证方式不同：Claude 使用 OAuth；阿里使用国内百炼 CLI 控制台 Access Token；方舟使用有 GetAFPUsage 权限的 AK/SK，STS 需保留 Session Token；讯飞使用 MaaS 官网登录 Cookie；MiniMax M Plan 使用订阅 Key，API 余额需要 Admin 类型密钥。控制台 / OAuth 会话可能过期，模型 API Key 不能替代这些凭据。详见仓库 PROVIDERS.md。
 - Windows 协议测试与打包后所有服务的原生界面、文件流程检查通过；macOS 27 / iOS 27 编译和模拟器启动、Keychain、CryptoKit 签名、加密文件互通检查通过。
 - 未持有用户各厂商真实凭据，未声称已验证某个实际账号的额度；开发样例不作为产品数据。'''
 proof='\n\n构建：https://github.com/'+repo+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+'\n提交：'+sha

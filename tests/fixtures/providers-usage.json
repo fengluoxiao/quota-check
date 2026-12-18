@@ -298,5 +298,62 @@
         "contains": "含冻结"
       }
     ]
+  },
+  {
+    "id": "minimax_mplan",
+    "payload": {
+      "base_resp": {
+        "status_code": 0,
+        "status_msg": "success"
+      },
+      "model_remains": [
+        {
+          "model_name": "general",
+          "current_interval_used_percent": "8%",
+          "current_interval_total_percent": "100%",
+          "current_interval_status": 1,
+          "end_time": 1796731215319,
+          "remains_time": 1553506,
+          "current_weekly_used_percent": "19%",
+          "current_weekly_total_percent": "100%",
+          "current_weekly_status": 2,
+          "weekly_end_time": 1797274352477,
+          "weekly_remains_time": 544690664
+        }
+      ]
+    },
+    "expect": [
+      {
+        "used": 8.0,
+        "remaining": 92.0,
+        "title": "5 小时"
+      },
+      {
+        "used": 19.0,
+        "remaining": 81.0,
+        "title": "每周"
+      }
+    ]
+  },
+  {
+    "id": "minimax_balance",
+    "payload": {
+      "group_id": "1900000000000000001",
+      "available_amount": "-7.30",
+      "cash_balance": "0.00",
+      "voucher_balance": "2.00",
+      "overdraft_limit": "3.00",
+      "owed_amount": "12.30",
+      "currency": "CNY",
+      "balance_as_of": 1793548800
+    },
+    "expect": [
+      {
+        "used": null,
+        "remaining": null,
+        "title": "MiniMax API 余额",
+        "contains": "欠费金额 12.30 CNY"
+      }
+    ]
   }
 ]

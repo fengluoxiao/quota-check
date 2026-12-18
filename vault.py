@@ -27,7 +27,7 @@ def fresh():return {"version":1,"source":0,"profiles":{}}
 def validate(data):
     if not isinstance(data,dict) or data.get("version")!=1 or not isinstance(data.get("profiles"),dict):
         raise VaultError("加密连接文件的数据格式无效。")
-    result=fresh();result["source"]=data.get("source") if type(data.get("source")) is int and data.get("source") in range(12) else 0
+    result=fresh();result["source"]=data.get("source") if type(data.get("source")) is int and data.get("source") in range(14) else 0
     for name,record in data["profiles"].items():
         if name in service_providers.BY_ID:
             if not isinstance(record,dict) or ("sealed" in record and not isinstance(record["sealed"],bool)):raise VaultError("服务连接格式无效。")

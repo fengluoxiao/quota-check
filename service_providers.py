@@ -52,7 +52,7 @@ def sign_volc(ak,sk,session_token='',*,timestamp=None,action='GetAFPUsage',body=
 def request_spec(name,record,*,page=0,timestamp=None):
     p=validate_profile(name,record);spec=BY_ID[name]
     headers={'Accept':'application/json'};method='GET';body=None
-    urls={'claude':'https://api.anthropic.com/api/oauth/usage','deepseek':'https://api.deepseek.com/user/balance','mimo':'https://token-plan-cn.xiaomimimo.com/v1/platform/token_plan','mimo_balance':'https://api.xiaomimimo.com/v1/platform/balance'}
+    urls={'claude':'https://api.anthropic.com/api/oauth/usage','deepseek':'https://api.deepseek.com/user/balance','mimo':'https://token-plan-cn.xiaomimimo.com/v1/platform/token_plan','mimo_balance':'https://api.xiaomimimo.com/v1/platform/balance','minimax_mplan':'https://api.minimax.cn/backend/account/token_plan/remains_percent','minimax_balance':'https://api.minimax.cn/v1/admin/balance'}
     if name in urls:
         url=urls[name];headers['Authorization']='Bearer '+p['secret']
         if name=='claude':headers['anthropic-beta']='oauth-2025-04-20'
@@ -112,6 +112,12 @@ def unwrap_ali(payload):
         else:return data
     raise quota.QueryError('阿里控制台响应嵌套异常。')
 
+def mini_percent(value):
+    # MiniMax 返回 "8%" 这类字符串百分比。
+    if isinstance(value,str):
+        value=value.strip().rstrip('%').strip()
+    return amount(value)
+
 def parse_usage(name,payload,*,sealed=False):
     if name not in BY_ID or not isinstance(payload,dict):raise quota.QueryError('额度响应格式异常。')
     if payload.get('success') is False or payload.get('succeed') is False or payload.get('failed') is True or payload.get('error') or (isinstance(payload.get('ResponseMetadata'),dict) and payload['ResponseMetadata'].get('Error')):
@@ -135,6 +141,26 @@ def parse_usage(name,payload,*,sealed=False):
                 number=amount(data.get(key),negative=True)
                 if number is not None:parts.append(label+' '+format(number,',.2f')+' '+currency)
             if parts:rows.append({'title':BY_ID[name]['label']+' · '+currency,'used':None,'remaining':None,'details':'\n'.join(parts)})
+    elif name=='minimax_mplan':
+        remains=payload.get('model_remains')
+        if not isinstance(remains,list) or not remains:raise quota.QueryError('MiniMax 未返回 M Plan 额度信息，请确认填写的是 M Plan 订阅 Key。')
+        for index,item in enumerate(remains):
+            if not isinstance(item,dict):raise quota.QueryError('MiniMax 额度响应格式异常。')
+            pool=str(item.get('model_name') or ('额度池 #'+str(index+1)))[:80]
+            for prefix,label in [('current_interval','5 小时'),('current_weekly','每周')]:
+                if item.get(prefix+'_status')==3:continue
+                row=window('MiniMax M Plan · '+label+' · '+pool,mini_percent(item.get(prefix+'_used_percent')),item.get(prefix+'_end_time'))
+                if row:rows.append(row)
+    elif name=='minimax_balance':
+        currency=payload.get('currency','')
+        if not isinstance(currency,str) or currency not in ('CNY','USD'):currency=str(currency)[:12]
+        parts=[]
+        for label,key in [('可用总额','available_amount'),('现金余额','cash_balance'),('代金券余额','voucher_balance'),('透支额度','overdraft_limit'),('欠费金额','owed_amount')]:
+            number=amount(payload.get(key),negative=True)
+            if number is not None:parts.append(label+' '+format(number,',.2f')+' '+currency)
+        snapshot=quota.format_reset(payload.get('balance_as_of')) if payload.get('balance_as_of') not in (None,'') else ''
+        if snapshot:parts.append('快照时间：'+snapshot)
+        if parts:rows.append({'title':BY_ID[name]['label']+' · '+currency,'used':None,'remaining':None,'details':'\n'.join(parts)})
     elif name=='mimo':
         data=payload.get('quota');period=payload.get('period')
         if not isinstance(data,dict):raise quota.QueryError('MiMo 未返回套餐积分，请检查是否为 Token Plan Key。')

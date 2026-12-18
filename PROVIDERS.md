@@ -1,4 +1,4 @@
-# 服务接入说明（v2.1.1）
+# 服务接入说明（v2.2.0）
 
 全部查询均为读取操作，不发送模型消息、不刷新或重置套餐、不购买、分配、轮换或导出服务端 Key。没有模拟额度回退。服务源地址固定，拒绝重定向，不能把导入凭据改发至其他地址。
 
@@ -37,6 +37,8 @@ GLM 控制台凭据以 `console_token` 可选字段保存在 GLM 连接内，导
 | 方舟 Agent Plan | Access Key ID、Secret Access Key，可选 STS Session Token | AFP 5 小时、日 / 周 / 月窗口 | 个人版；IAM 身份需要 GetAFPUsage 权限，临时凭据必须保留 STS Token |
 | MiMo Token Plan | 套餐 API Key | 周期积分总额、已用、剩余、周期结束 | 单独的 token-plan-cn 服务 |
 | MiMo API 余额 | 普通 API Key | 账面余额、现金、赠金、冻结、授信 | 余额不是套餐额度；账面余额包含冻结资金 |
+| MiniMax M Plan | M Plan 订阅 Key | 5 小时、每周窗口已用百分比与重置时间 | 官方 remains_percent 读取接口；普通按量计费 Key 不适用 |
+| MiniMax API 余额 | Admin API Key | 可用总额、现金、代金券、透支、欠费 | 需要 Admin 类型密钥；按量付费钱包余额，不含 M Plan 订阅额度 |
 | 讯飞星火 Coding Plan | MaaS 登录 Cookie，可选控制台 Authorization | 5 小时、周、套餐总用量 | 官网控制台读取接口，会话过期需重新登录官网更新 |
 | Astron Token Plan | MaaS 登录 Cookie，可选控制台 Authorization | 每个席位的积分已用、总额 | 自动读取所有页；席位数量不会被标为 Token 额度 |
 | DeepSeek | API Key | 总余额、现金、赠金与币种 | 账户 API 余额，不是订阅窗口 |
@@ -60,6 +62,7 @@ GLM 控制台凭据以 `console_token` 可选字段保存在 GLM 连接内，导
 - MiMo：[套餐积分](https://mimo.mi.com/docs/zh-CN/api/asset/credits-get)、[账户余额](https://mimo.mi.com/docs/zh-CN/api/asset/balance-get)。
 - 讯飞：[官方 Token Plan 文档](https://www.xfyun.cn/doc/spark/TokenPlan.html)，及 MaaS 当前发布的 /js/index-fb8e20e9.js、/js/cpAndTpTool-c4de2e65.js、/js/index-7bea7e69.js。分别读取 /api/v1/gpt-finetune/coding-plan/list 和 /api/v1/gpt-finetune/token-plan/seats。没有调用 purchase / assign / refresh-key 等写入接口。
 - DeepSeek：[官方余额 API](https://api-docs.deepseek.com/api/get-user-balance)，GET https://api.deepseek.com/user/balance。
+- MiniMax（核实日期 2026-12-18）：[M Plan 用量查询](https://platform.minimaxi.com/docs/m-plan/usage-rules)，GET https://api.minimax.cn/backend/account/token_plan/remains_percent；[Admin 账户余额](https://platform.minimaxi.com/docs/api-reference/admin/account/balance)，GET https://api.minimax.cn/v1/admin/balance。M Plan 返回字符串百分比（如 "8%"）与 Unix 毫秒重置时间；状态 1 正常、2 已用尽、3 无此限制（不补零展示）。余额接口为按量付费钱包，文档明确不含资源包与 M Plan 额度。
 
 ## 验证范围
 

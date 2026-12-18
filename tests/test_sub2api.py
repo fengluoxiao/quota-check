@@ -192,11 +192,12 @@ class ParsingTests(unittest.TestCase):
         with self.assertRaises(sub2api.Sub2APIError):sub2api.codex_credit_card({"credits":{"has_credits":True,"unlimited":False,"balance":None}})
         self.assertIn("不限量",sub2api.codex_credit_card({"credits":{"has_credits":True,"unlimited":True,"balance":None}})["details"])
     def test_many_reset_credits_use_summary_and_expanded_details(self):
-        payload={"rate_limit_reset_credits":{"available_count":7,"credits":[{"expires_at":"2026-12-01T00:00:00Z"},{"expires_at":"2026-12-02T00:00:00Z"},{"expires_at":"2026-12-03T00:00:00Z"},{"expires_at":"2026-12-04T00:00:00Z"},{"expires_at":"2026-12-05T00:00:00Z"},{"expires_at":"2026-12-06T00:00:00Z"},{"expires_at":"2026-12-07T00:00:00Z"}]}}
+        # 到期时间取未来日期，保证“最近到期”永远是第一条，不受运行日期影响。
+        payload={"rate_limit_reset_credits":{"available_count":7,"credits":[{"expires_at":"2030-01-0%dT00:00:00Z"%d} for d in range(1,8)]}}
         card=sub2api.reset_credit_card(payload)
-        self.assertIn("最近到期：",card["details"]);self.assertIn("2026-12-01",card["details"]);self.assertIn("明细较多，展开查看。",card["details"])
+        self.assertIn("最近到期：",card["details"]);self.assertIn("2030-01-01",card["details"]);self.assertIn("明细较多，展开查看。",card["details"])
         self.assertNotIn("接口返回到期明细",card["details"])
-        self.assertEqual(len(card["expanded_details"]),7);self.assertNotIn("#1 · 到期：2026-12-01",card["details"])
+        self.assertEqual(len(card["expanded_details"]),7);self.assertNotIn("#1 · 到期：2030-01-01",card["details"])
     def test_raw_credential_redaction(self):
         raw=quota.redact_payload({"access_token":"a","refresh_token":"b","credentials":{"session_key":"c"},"totalTokens":123})
         self.assertEqual(raw["access_token"],"[已隐藏]");self.assertEqual(raw["refresh_token"],"[已隐藏]")

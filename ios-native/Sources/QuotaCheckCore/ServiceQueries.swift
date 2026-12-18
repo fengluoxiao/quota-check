@@ -51,6 +51,8 @@ func serviceRequest(id: String, record: Profile, page: Int = 0, hash: HashFuncti
         "deepseek": "https://api.deepseek.com/user/balance",
         "mimo": "https://token-plan-cn.xiaomimimo.com/v1/platform/token_plan",
         "mimo_balance": "https://api.xiaomimimo.com/v1/platform/balance",
+        "minimax_mplan": "https://api.minimax.cn/backend/account/token_plan/remains_percent",
+        "minimax_balance": "https://api.minimax.cn/v1/admin/balance",
     ]
     if let url = urls[id] {
         headers["Authorization"] = "Bearer \(profile.secret ?? "")"

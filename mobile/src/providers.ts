@@ -23,6 +23,10 @@ function num(value: unknown, negative = false): number | null {
 function fmt(value: number): string {
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
+function pct(value: unknown): number | null {
+  // MiniMax 返回 "8%" 这类字符串百分比。
+  return num(typeof value === 'string' ? value.trim().replace(/%$/, '').trim() : value);
+}
 function win(title: string, p: unknown, reset?: unknown, detail = ''): ProviderWindow | null {
   let percent = num(p);
   if (percent !== null && percent > 100) percent = null;
@@ -157,6 +161,52 @@ export function parseProvider(id: ServiceId, payload: unknown, sealed = false): 
           details: lines.join('\n'),
         });
     }
+  } else if (id === 'minimax_mplan') {
+    if (!Array.isArray(payload.model_remains) || payload.model_remains.length === 0)
+      throw new Error('MiniMax 未返回 M Plan 额度信息，请确认填写的是 M Plan 订阅 Key。');
+    for (const [i, raw] of payload.model_remains.entries()) {
+      if (!isRecord(raw)) throw new Error('MiniMax 额度响应格式异常。');
+      const pool = String(raw.model_name || '额度池 #' + (i + 1)).slice(0, 80);
+      for (const [prefix, label] of [
+        ['current_interval', '5 小时'],
+        ['current_weekly', '每周'],
+      ] as const) {
+        if (raw[prefix + '_status'] === 3) continue;
+        rows.push(win('MiniMax M Plan · ' + label + ' · ' + pool, pct(raw[prefix + '_used_percent']), raw[prefix + '_end_time']));
+      }
+    }
+  } else if (id === 'minimax_balance') {
+    const currency =
+      payload.currency === 'CNY' || payload.currency === 'USD'
+        ? payload.currency
+        : String(payload.currency ?? '').slice(0, 12);
+    const lines: string[] = [];
+    for (const [label, key] of [
+      ['可用总额', 'available_amount'],
+      ['现金余额', 'cash_balance'],
+      ['代金券余额', 'voucher_balance'],
+      ['透支额度', 'overdraft_limit'],
+      ['欠费金额', 'owed_amount'],
+    ] as const) {
+      const n = num(payload[key], true);
+      if (n !== null)
+        lines.push(
+          label +
+            ' ' +
+            n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+            ' ' +
+            currency,
+        );
+    }
+    const snapshot = formatTime(payload.balance_as_of);
+    if (snapshot) lines.push('快照时间：' + snapshot);
+    if (lines.length)
+      rows.push({
+        title: serviceForId(id)!.label + ' · ' + currency,
+        used: null,
+        remaining: null,
+        details: lines.join('\n'),
+      });
   } else if (id === 'mimo') {
     if (!isRecord(payload.quota))
       throw new Error('MiMo 未返回套餐积分，请检查是否为 Token Plan Key。');
@@ -347,6 +397,8 @@ export function serviceRequest(
     deepseek: 'https://api.deepseek.com/user/balance',
     mimo: 'https://token-plan-cn.xiaomimimo.com/v1/platform/token_plan',
     mimo_balance: 'https://api.xiaomimimo.com/v1/platform/balance',
+    minimax_mplan: 'https://api.minimax.cn/backend/account/token_plan/remains_percent',
+    minimax_balance: 'https://api.minimax.cn/v1/admin/balance',
   };
   if (urls[id]) {
     headers.Authorization = 'Bearer ' + p.secret;

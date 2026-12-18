@@ -382,7 +382,7 @@ final class AppModel: ObservableObject {
             let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
             let primary = icons?["CFBundlePrimaryIcon"] as? [String: Any]
             report["appIcon"] = primary?["CFBundleIconName"] as? String == "AppIcon" && Bundle.main.url(forResource: "Assets", withExtension: "car") != nil
-            report["ok"] = keyRead && report["signing"] as? Bool == true && report["crypto"] as? Bool == true && report["storage"] as? Bool == true && report["importPersistence"] as? Bool == true && services.count == 9
+            report["ok"] = keyRead && report["signing"] as? Bool == true && report["crypto"] as? Bool == true && report["storage"] as? Bool == true && report["importPersistence"] as? Bool == true && services.count == 11
             report["stage"] = "complete"
         } catch {
             report["stage"] = stage

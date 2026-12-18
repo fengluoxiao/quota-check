@@ -86,6 +86,18 @@ let services: [ServiceSpec] = [
         help: "查询按量计费账户余额、冻结资金及可用授信。Token Plan Key 请改选 MiMo Token Plan。",
         kind: .balance
     ),
+    ServiceSpec(
+        source: 12, id: "minimax_mplan", label: "MiniMax M Plan", auth: "bearer",
+        fields: [ServiceField(key: "secret", label: "MiniMax M Plan 订阅 Key", required: true)],
+        help: "查询 M Plan 订阅的 5 小时与每周窗口已用百分比及重置时间。普通按量计费 Key 请改选 MiniMax API 余额。",
+        kind: .quota
+    ),
+    ServiceSpec(
+        source: 13, id: "minimax_balance", label: "MiniMax API 余额", auth: "bearer",
+        fields: [ServiceField(key: "secret", label: "MiniMax Admin API Key", required: true)],
+        help: "查询按量付费账户余额（现金、代金券、透支与欠费）。需要 Admin 类型密钥；不包含 M Plan 订阅额度。",
+        kind: .balance
+    ),
 ]
 
 func service(id: String) -> ServiceSpec? {

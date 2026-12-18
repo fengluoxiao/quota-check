@@ -36,7 +36,7 @@ class VaultActions:
         return bool(self.profile("glm").get("sealed") or self.profile("newapi").get("sealed") or self.candidate_sealed)
 
     def persist(self):
-        self.vault_data["source"]=self.Source.SelectedIndex if self.Source.SelectedIndex in range(12) else 0
+        self.vault_data["source"]=self.Source.SelectedIndex if self.Source.SelectedIndex in range(14) else 0
         if self.vault_load_error:raise vault.VaultError("本机保存的连接无法解密；请导入有效备份或点击更换连接后重新设置。")
         if not self.vault_test_mode:vault.save_local(self.vault_data)
 

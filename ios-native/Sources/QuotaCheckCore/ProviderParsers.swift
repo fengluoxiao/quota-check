@@ -82,6 +82,14 @@ private func allowedErrorCode(_ value: Any?) -> Bool {
     return false
 }
 
+private func providerPercent(_ value: Any?) -> Double? {
+    // MiniMax 返回 "8%" 这类字符串百分比。
+    guard let text = value as? String else { return providerNumber(value) }
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    let stripped = trimmed.hasSuffix("%") ? String(trimmed.dropLast()).trimmingCharacters(in: .whitespaces) : trimmed
+    return providerNumber(stripped)
+}
+
 func parseProvider(id: String, payload: Any?, sealed: Bool = false) throws -> [ProviderWindow] {
     guard let data = object(payload) else { throw QuotaError("额度响应格式异常。") }
     let metadataError = object(data["ResponseMetadata"]) != nil && object(object(data["ResponseMetadata"])!["Error"]) != nil
@@ -171,6 +179,31 @@ func parseProvider(id: String, payload: Any?, sealed: Bool = false) throws -> [P
             for (key, label) in [("per5Hour", "5 小时"), ("perWeek", "每周"), ("perBillMonth", "账单月")] {
                 rows.append(countWindow(title: "阿里 Coding Plan · \(label)", usedRaw: quota[key + "UsedQuota"], totalRaw: quota[key + "TotalQuota"], leftRaw: nil, resetRaw: quota[key + "QuotaNextRefreshTime"]))
             }
+        }
+    } else if id == "minimax_mplan" {
+        guard let items = array(data["model_remains"]), !items.isEmpty else {
+            throw QuotaError("MiniMax 未返回 M Plan 额度信息，请确认填写的是 M Plan 订阅 Key。")
+        }
+        for (index, raw) in items.enumerated() {
+            guard let item = object(raw) else { throw QuotaError("MiniMax 额度响应格式异常。") }
+            let pool = String((text(item["model_name"]) ?? "额度池 #\(index + 1)").prefix(80))
+            for (prefix, label) in [("current_interval", "5 小时"), ("current_weekly", "每周")] {
+                if (item[prefix + "_status"] as? Int) == 3 { continue }
+                rows.append(makeProviderWindow(title: "MiniMax M Plan · \(label) · \(pool)", percentRaw: providerPercent(item[prefix + "_used_percent"]), resetRaw: item[prefix + "_end_time"]))
+            }
+        }
+    } else if id == "minimax_balance" {
+        var currency = text(data["currency"]) ?? ""
+        if currency != "CNY" && currency != "USD" { currency = String(currency.prefix(12)) }
+        let formatter = NumberFormatter(); formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.minimumFractionDigits = 2; formatter.maximumFractionDigits = 2
+        let fields: [(String, String)] = [("可用总额", "available_amount"), ("现金余额", "cash_balance"), ("代金券余额", "voucher_balance"), ("透支额度", "overdraft_limit"), ("欠费金额", "owed_amount")]
+        var lines = fields.compactMap { label, key in
+            providerNumber(data[key], negative: true).map { value in "\(label) \(formatter.string(from: NSNumber(value: value)) ?? String(value)) \(currency)" }
+        }
+        if let snapshot = formatProviderTime(data["balance_as_of"]) { lines.append("快照时间：" + snapshot) }
+        if !lines.isEmpty {
+            rows.append(ProviderWindow(title: (service(id: id)?.label ?? id) + " · " + currency, used: nil, remaining: nil, details: lines.joined(separator: "\n")))
         }
     } else {
         guard (data["code"] as? Int) == 0 else { throw QuotaError("讯飞会话已失效或请求被拒绝，请更新登录 Cookie。") }

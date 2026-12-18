@@ -8,7 +8,9 @@ export type ServiceId =
   | 'spark'
   | 'astron'
   | 'deepseek'
-  | 'mimo_balance';
+  | 'mimo_balance'
+  | 'minimax_mplan'
+  | 'minimax_balance';
 export interface ServiceProfile {
   secret: string;
   secret2?: string;

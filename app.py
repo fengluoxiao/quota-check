@@ -55,6 +55,8 @@ XAML = r'''<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentatio
           <ComboBoxItem Content="讯飞 Astron Token Plan" />
           <ComboBoxItem Content="DeepSeek API 余额" />
           <ComboBoxItem Content="小米 MiMo API 余额" />
+          <ComboBoxItem Content="MiniMax M Plan" />
+          <ComboBoxItem Content="MiniMax API 余额" />
         </ComboBox>
         <Button x:Name="ResetConnection" Content="更换连接（清除本机保存）" Click="ResetConnection_Click" HorizontalAlignment="Stretch" />
         <Border Padding="20" CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" x:Name="GlmPanel">

@@ -79,7 +79,7 @@ func validateVault(_ value: Any?) throws -> VaultData {
         throw QuotaError("连接文件格式不受支持。")
     }
     var out = freshVault()
-    if let source = data["source"] as? Int, (0...11).contains(source) { out.source = source }
+    if let source = data["source"] as? Int, (0...13).contains(source) { out.source = source }
     for name in rawProfiles.keys.sorted() {
         let raw = rawProfiles[name]
         if service(id: name) != nil {

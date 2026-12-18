@@ -24,7 +24,7 @@ for case in cases:
     reports.append({'provider':case['id'],'ok':True})
     print('Packaged native UI and encrypted file checks passed:',case['id'],flush=True)
 guide=out/'README-Windows.txt'
-guide.write_text('Quota Check '+version+'\n\n运行 '+exe.name+'，在查询服务中选择目标服务，按界面填写对应凭据。查询成功后本机加密保存。\n\nClaude Code 需要 OAuth 访问令牌；阿里需要百炼 CLI 控制台 Access Token；方舟 Agent Plan 使用有查询权限的 AK/SK（STS 必须附带 Session Token）；讯飞需要登录 MaaS 官网后的 Cookie。DeepSeek / MiMo API 余额不作为订阅百分比。完整说明见仓库 PROVIDERS.md。\n\n支持 .sqv 加密文件导入导出。导入后隐藏凭据并禁止再次导出，但本地文件和 UI 不能抵抗控制设备的人。\n\n自动检查使用外部开发样例，不是产品额度数据。未持有用户各厂商真实凭据，需填写自己的凭据查询实际账号。\n',encoding='utf-8')
+guide.write_text('Quota Check '+version+'\n\n运行 '+exe.name+'，在查询服务中选择目标服务，按界面填写对应凭据。查询成功后本机加密保存。\n\nClaude Code 需要 OAuth 访问令牌；阿里需要百炼 CLI 控制台 Access Token；方舟 Agent Plan 使用有查询权限的 AK/SK（STS 必须附带 Session Token）；讯飞需要登录 MaaS 官网后的 Cookie；MiniMax M Plan 使用订阅 Key，API 余额需要 Admin 类型密钥。DeepSeek / MiMo / MiniMax API 余额不作为订阅百分比。完整说明见仓库 PROVIDERS.md。\n\n支持 .sqv 加密文件导入导出。导入后隐藏凭据并禁止再次导出，但本地文件和 UI 不能抵抗控制设备的人。\n\n自动检查使用外部开发样例，不是产品额度数据。未持有用户各厂商真实凭据，需填写自己的凭据查询实际账号。\n',encoding='utf-8')
 meta={'ok':True,'version':version,'commit':os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),'runtime':report,'providers':reports,'exe':exe.name,'sha256':hashlib.sha256(exe.read_bytes()).hexdigest()}
 (out/'windows-verification.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
 if exe.parent!=out:

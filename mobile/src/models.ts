@@ -6,7 +6,7 @@ import {
   serviceForSource,
   validateService,
 } from './serviceCatalog';
-export type Provider = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export type Provider = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
 export interface KimiProfile {
   key: string;
   sealed: boolean;
@@ -117,7 +117,7 @@ export function validateVault(value: unknown): VaultData {
     typeof value.source === 'number' &&
     Number.isInteger(value.source) &&
     value.source >= 0 &&
-    value.source <= 11
+    value.source <= 13
       ? (value.source as Provider)
       : 0;
   for (const [name, raw] of Object.entries(value.profiles)) {
