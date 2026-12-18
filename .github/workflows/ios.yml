@@ -79,7 +79,10 @@ jobs:
         run: |
           pnpm typecheck
           pnpm test
-          pnpm exec expo install --check
+          # Versions are deliberately pinned (minimumReleaseAgeExclude). The online
+          # check compares against the newest remote SDK patch and drifts over time,
+          # so validate against the pinned local bundledNativeModules instead.
+          EXPO_OFFLINE=1 pnpm exec expo install --check
           pnpm export:ios
       - name: Verify native crypto and desktop file interoperability
         run: bash mobile/scripts/check-native-crypto.sh
